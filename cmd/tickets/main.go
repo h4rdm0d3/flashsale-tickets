@@ -19,6 +19,7 @@ import (
 	"github.com/h4rdm0d3/flashsale-tickets/internal/httpapi"
 	"github.com/h4rdm0d3/flashsale-tickets/internal/profiling"
 	"github.com/h4rdm0d3/flashsale-tickets/internal/store/postgres"
+	"github.com/h4rdm0d3/flashsale-tickets/migrations"
 )
 
 func main() {
@@ -50,6 +51,11 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	defer db.Close()
+	// The database gets the migrations it hasn't had yet before the
+	// service takes requests (migrations/).
+	if err := postgres.Migrate(ctx, db, migrations.Files, log); err != nil {
+		return err
+	}
 
 	store := postgres.New(db)
 	payments := bank.NewPayments(bank.NewClient(cfg.BankURL, cfg.BankTimeout), cfg.BankAttempts)

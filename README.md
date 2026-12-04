@@ -47,9 +47,21 @@ events   (id, name, capacity, price_cents, on_sale)
 bookings (id, event_id, buyer, charge_id, booked_at)
 ```
 
-You can add tables, columns, indexes or functions from the lab's console
-with `psql`. Changes you make there aren't in this repo, so keep them in
-`migrations/` too.
+To change it, add a file to `migrations/` with the next number, such as
+`001_add_an_index.sql`. When the service starts, it applies the files it
+hasn't applied yet, in order, and records each one in the
+`schema_migrations` table. `000_schema.sql` is the schema the lab creates,
+so it's already recorded.
+
+- Each file runs in a transaction. If one fails, it changes nothing and the
+  service stops instead of starting. Fix the file and deploy again.
+- Some statements can't run in a transaction, such as `create index
+  concurrently`. Put one in a file of its own with a line that starts
+  `-- migrate: no transaction`.
+- While a new version starts, the old one is still taking bookings, so a
+  migration has to work for both.
+
+You can try a change from the lab's console with `psql` first.
 
 ## The bank
 
