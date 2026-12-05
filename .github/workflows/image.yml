@@ -30,5 +30,8 @@ jobs:
           # Registry names are lowercase.
           image="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]'):${GITHUB_SHA::12}"
           # Lab machines are x86-64.
-          docker buildx build --platform linux/amd64 -t "$image" --push .
+          # The image says which repo it came from: the leaderboard links
+          # your language badge to it, so anyone can see the code.
+          docker buildx build --platform linux/amd64 -t "$image" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --push .
           echo "### Pushed \`$image\`" >> "$GITHUB_STEP_SUMMARY"
