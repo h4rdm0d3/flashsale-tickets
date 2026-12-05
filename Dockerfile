@@ -7,5 +7,8 @@ COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /tickets ./cmd/tickets
 
 FROM gcr.io/distroless/static-debian12:nonroot
+# The language rankeddebugging's leaderboard shows beside your solution.
+# Rewrite the service in another language? Change it here.
+LABEL dev.rankeddebugging.language="go"
 COPY --from=build /tickets /tickets
 ENTRYPOINT ["/tickets"]

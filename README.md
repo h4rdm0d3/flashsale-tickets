@@ -100,6 +100,33 @@ The lab sets all of them.
 `deploy` waits until the new version answers `/healthz`. If it never does,
 the old version keeps serving and the new one's logs say why.
 
+## Writing it in another language
+
+The lab runs whatever image you give it, and each challenge's check tests
+what the service does, not how it's written. A rewrite in Rust, Java or
+anything else competes on the same leaderboard if it keeps these:
+
+- **The API.** The answers above, and what later challenges add (each
+  challenge's brief says).
+- **The settings.** It reads the variables in the table above. Only the
+  profiles (`PPROF_ADDR`) are Go's own, so you can leave those out.
+- **The data.** The checks read `events` and `bookings` directly, so keep
+  those tables and what their columns mean. Add anything you like beside
+  them.
+- **Migrations, applied by the service itself** when it starts, so the lab
+  never has to. Take the lock the lab takes while it creates the schema
+  (`select pg_advisory_lock(hashtext('flashsale-tickets/migrations'))`).
+  Record each file you apply in `schema_migrations (name, applied_at)`, and
+  skip `000_schema`: the lab records it.
+- **Its lifecycle.** It accepts connections only once it can serve, and
+  `/healthz` says so. On SIGTERM it stops taking new requests and finishes
+  the ones it has within `SHUTDOWN_TIMEOUT`: the checks restart it in the
+  middle of a sale.
+- **Its language, declared.** Set the label in your `Dockerfile`, such as
+  `LABEL dev.rankeddebugging.language="rust"`, and the leaderboard shows it
+  beside your solution. The `image` workflow adds your repo's address to the
+  image, so the badge links to your code.
+
 ## Building and testing
 
 ```
