@@ -16,6 +16,8 @@ internal/bank/          the bank's API (Client), and the booking.Payments it pro
 internal/httpapi/       HTTP: decode a request, call booking, map the answer
 internal/config/        settings from the environment
 internal/profiling/     the Go runtime's profiles, on their own port
+chart/                  the Helm chart that runs the service: its Deployment and Service
+install.sh              installs chart/ with helm; ./install.sh template renders it
 ```
 
 The rules for selling a ticket live in `internal/booking`, and nowhere
@@ -99,6 +101,22 @@ The lab sets all of them.
 
 `deploy` waits until the new version answers `/healthz`. If it never does,
 the old version keeps serving and the new one's logs say why.
+
+## The chart
+
+`chart/` says how the service runs: how many copies (`replicas` in
+`chart/values.yaml`), with which image (`images.tickets`), and the
+settings in the table above. Where Postgres and the bank are isn't in it.
+The lab passes those in as `platform.*` values when it installs the chart.
+
+```
+./install.sh template    render it with platform.example.yaml, the values a lab gives
+./install.sh             install it with $PLATFORM_VALUES, the lab's own
+```
+
+On every push to `main`, the `image` workflow also publishes the chart,
+with the image it just built, as `oci://ghcr.io/<you>/charts/flashsale-tickets`.
+The run's summary shows its digest. Make that package public too.
 
 ## Writing it in another language
 

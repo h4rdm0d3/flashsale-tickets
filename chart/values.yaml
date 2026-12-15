@@ -1,0 +1,29 @@
+# Your solution's settings. The lab adds platform.* (where Postgres and the
+# bank are, and their sizes) when it installs the chart: read it, never set
+# it here.
+
+# The images the chart runs. The image workflow sets images.tickets to the
+# image it just built, by digest, when it publishes the chart; deploy
+# --from sets it to a build in the lab.
+images:
+  tickets: ghcr.io/h4rdm0d3/flashsale-tickets:05a1caf11d5a@sha256:8abfd7ee776d71642a1ab3fa7d1293b088f9d8a3e30bf1637ee8fc7ae527457e
+
+# How many copies of the service run.
+replicas: 2
+
+# The service's settings (README.md, Configuration).
+tickets:
+  bankTimeout: 1s
+  bankAttempts: 3
+  requestTimeout: 3s
+  shutdownTimeout: 15s
+  ticketsPerBuyer: 4
+  # Enough connections for the full sale, so the pool's default (one per
+  # CPU) isn't in the way, and few enough that a deploy fits Postgres. A
+  # rollout can hold 4 pools at once: 2 copies draining (preStop, then up
+  # to shutdownTimeout) and 2 new. The app role may use 97 of
+  # max_connections 100 (3 are kept for superusers): 4 x 22 = 88 leaves room
+  # for the exporter and a psql session. At 32 a restart hit "too many
+  # clients" and failed ~40 bookings (99.993%); at 22 it fails none
+  # (99.999%).
+  dbMaxConns: 22

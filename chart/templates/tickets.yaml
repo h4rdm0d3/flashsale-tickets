@@ -1,0 +1,100 @@
+{{- /*
+The tickets service: a Deployment and the Service the crowd calls.
+
+A rollout keeps the old version until the new one answers /healthz
+(maxUnavailable 0), so a broken deploy never takes the service down.
+*/ -}}
+{{- $platform := required "platform.* comes from the lab: install with its platform values (./install.sh, or helm -f \"$PLATFORM_VALUES\")" .Values.platform -}}
+{{- $pg := required "platform.postgres: this course's lab has Postgres; are these its platform values?" $platform.postgres -}}
+{{- $entry := required "platform.entrypoint: the Service the crowd calls" $platform.entrypoint -}}
+{{- $bank := required "platform.services.bank: this course's lab has the bank; are these its platform values?" (dig "services" "bank" "url" "" $platform) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tickets
+spec:
+  replicas: {{ .Values.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels:
+      app: tickets
+  template:
+    metadata:
+      labels:
+        app: tickets
+    spec:
+      # Room on deploy for the pre-stop pause, a few seconds for the
+      # service to move its clients elsewhere, then for in-flight bookings
+      # to finish (shutdownTimeout).
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: tickets
+          image: {{ required "images.tickets: the service's image" .Values.images.tickets | quote }}
+          env:
+            # Postgres runs outside your namespace, like a managed
+            # database: the lab's secret holds where it is and how to sign
+            # in.
+            {{- range $key := list "PGHOST" "PGUSER" "PGDATABASE" "PGPASSWORD" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef: { name: {{ $pg.secret }}, key: {{ $key }} }
+            {{- end }}
+            - { name: LISTEN_ADDR, value: ":8080" }
+            # The Go profiles, for the Profiles tab.
+            - { name: PPROF_ADDR, value: ":6060" }
+            # The bank is a third party, run by the lab.
+            - { name: BANK_URL, value: {{ $bank | quote }} }
+            - { name: BANK_TIMEOUT, value: {{ .Values.tickets.bankTimeout | quote }} }
+            - { name: BANK_ATTEMPTS, value: {{ .Values.tickets.bankAttempts | quote }} }
+            - { name: REQUEST_TIMEOUT, value: {{ .Values.tickets.requestTimeout | quote }} }
+            - { name: SHUTDOWN_TIMEOUT, value: {{ .Values.tickets.shutdownTimeout | quote }} }
+            - { name: TICKETS_PER_BUYER, value: {{ .Values.tickets.ticketsPerBuyer | quote }} }
+            - { name: DB_MAX_CONNS, value: {{ .Values.tickets.dbMaxConns | quote }} }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: pprof, containerPort: 6060 }
+          # A pod being replaced keeps serving for a few seconds first:
+          # until every node has stopped sending it new requests. Without
+          # this, a deploy mid-sale fails the buyers routed to it meanwhile.
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }
+          # Starting up, a pod takes traffic only once /healthz says the
+          # database answers. After that, readiness only asks whether it
+          # accepts connections: with one pod, a slow database pulling it
+          # out of the Service would turn slow bookings into refused ones.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 250m, memory: 64Mi }
+            limits: { memory: 512Mi }
+---
+# The entry point: the Service the crowd calls, with the name and port the
+# lab gives (platform.entrypoint).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $entry.service }}
+spec:
+  selector:
+    app: tickets
+  ports:
+    - { name: http, port: {{ $entry.port }}, targetPort: http }

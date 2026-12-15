@@ -1,0 +1,23 @@
+# Placeholder platform values: what the flash-sale lab gives the chart, for
+# ./install.sh template and helm template outside a lab. In a lab, the
+# real ones are at $PLATFORM_VALUES.
+platform:
+  namespace: flashsale
+  entrypoint: { service: tickets, port: 8080 }
+  postgres:
+    secret: pg
+    host: pg.lab-system.svc.cluster.local
+    port: 5432
+    database: app
+    cpus: 0.5
+    memory_gb: 6
+  queue:
+    brokers: redpanda.lab-system.svc.cluster.local:9092
+    cpus: 1
+    memory_gb: 1.5
+  kv:
+    address: valkey.lab-system.svc.cluster.local:6379
+    cpus: 0.5
+    memory_gb: 1
+  services:
+    bank: { host: bank.lab-system.svc.cluster.local, port: 8080, url: "http://bank.lab-system.svc.cluster.local:8080" }
