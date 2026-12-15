@@ -1,0 +1,17 @@
+# The tickets service as a Helm chart: what the lab runs, how many copies,
+# with which image and settings. The lab installs it with its own platform
+# values (platform.*: where Postgres and the bank are), as install.sh does.
+apiVersion: v2
+name: flashsale-tickets
+description: The flash-sale course's booking service.
+type: application
+# Your solution's version. The image workflow publishes each push to main
+# as <version>-g<commit>.
+version: 0.1.0
+annotations:
+  # The language the leaderboard shows beside your solution, as the
+  # Dockerfile's label says. Rewrite the service in another language?
+  # Change both.
+  dev.rankeddebugging.language: go
+  # Your repository: the image workflow sets it to yours.
+  org.opencontainers.image.source: https://github.com/h4rdm0d3/flashsale-tickets
