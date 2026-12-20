@@ -12,7 +12,9 @@ platform:
     cpus: 0.5
     memory_gb: 6
   queue:
+    secret: queue
     brokers: redpanda.lab-system.svc.cluster.local:9092
+    sasl_mechanism: SCRAM-SHA-256
     cpus: 1
     memory_gb: 1.5
   kv:

@@ -1,6 +1,7 @@
 # The tickets service as a Helm chart: what the lab runs, how many copies,
 # with which image and settings. The lab installs it with its own platform
-# values (platform.*: where Postgres and the bank are), as install.sh does.
+# values (platform.*: where Postgres, the queue and the bank are), as
+# install.sh does.
 apiVersion: v2
 name: flashsale-tickets
 description: The flash-sale course's booking service.

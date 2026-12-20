@@ -47,6 +47,18 @@ spec:
               valueFrom:
                 secretKeyRef: { name: {{ $pg.secret }}, key: {{ $key }} }
             {{- end }}
+            {{- with $platform.queue }}
+            {{- if .secret }}
+            # The queue (Redpanda) runs outside your namespace too, if you
+            # use it: the lab's secret holds its brokers and how to sign in
+            # (SASL/SCRAM).
+            {{- range $key := list "KAFKA_BROKERS" "KAFKA_USERNAME" "KAFKA_PASSWORD" "KAFKA_SASL_MECHANISM" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef: { name: {{ $.Values.platform.queue.secret }}, key: {{ $key }} }
+            {{- end }}
+            {{- end }}
+            {{- end }}
             - { name: LISTEN_ADDR, value: ":8080" }
             # The Go profiles, for the Profiles tab.
             - { name: PPROF_ADDR, value: ":6060" }
