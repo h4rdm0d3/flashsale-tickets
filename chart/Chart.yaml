@@ -6,13 +6,12 @@ apiVersion: v2
 name: flashsale-tickets
 description: The flash-sale course's booking service.
 type: application
-# Your solution's version. The image workflow publishes each push to main
-# as <version>-g<commit>.
+# Your solution's version.
 version: 0.1.0
 annotations:
-  # The language the leaderboard shows beside your solution, as the
-  # Dockerfile's label says. Rewrite the service in another language?
-  # Change both.
+  # The language the leaderboard shows beside your solution. Rewrite the
+  # service in another language? Change it, and the Dockerfile's label.
   dev.rankeddebugging.language: go
-  # Your repository: the image workflow sets it to yours.
-  org.opencontainers.image.source: https://github.com/h4rdm0d3/flashsale-tickets
+  # Your repository, for the leaderboard to link your language badge to,
+  # once it's public:
+  # org.opencontainers.image.source: https://github.com/<you>/<repo>

@@ -2,9 +2,9 @@
 # bank are, and their sizes) when it installs the chart: read it, never set
 # it here.
 
-# The images the chart runs. The image workflow sets images.tickets to the
-# image it just built, by digest, when it publishes the chart; deploy
-# --from sets it to a build in the lab.
+# The images the chart runs: the starter's, until you deploy. deploy
+# --from sets images.tickets to your build in the lab, and the chart it
+# saves to your space points at your copy of it.
 images:
   tickets: ghcr.io/h4rdm0d3/flashsale-tickets:05a1caf11d5a@sha256:8abfd7ee776d71642a1ab3fa7d1293b088f9d8a3e30bf1637ee8fc7ae527457e
 

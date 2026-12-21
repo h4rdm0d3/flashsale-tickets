@@ -90,17 +90,24 @@ The lab sets all of them.
 ## Deploying to the lab
 
 1. Make your own copy: **Use this template** on GitHub, or clone it and
-   push it to a repo of yours.
-2. Push to `main`. The `image` workflow builds the service and pushes
-   `ghcr.io/<you>/<repo>:<commit>` to your GitHub Container Registry. The
-   run's summary shows the exact name.
-3. Make the package public once (the package's settings on GitHub), so the
-   lab can pull it.
-4. In the lab's console, put the image in `~/values.yaml` (see
-   `values.yaml.example`) and run `deploy`.
+   push it to a repo of yours. Keep it private: a public repo shows your
+   solution to everyone.
+2. Start a lab on the trial. Your lab builds your code itself, so you need
+   no registry and no Docker of your own. Deploy from wherever you work:
+   - **the lab's Console:** the starter is in `~/solution`. Change it, then
+     `cd ~/solution && deploy --from .`
+   - **your terminal:** from your copy, `rank-dbg lab deploy`
+   - **your AI agent:** ask it to deploy; it edits `~/solution` and runs
+     the same deploy
+3. `deploy` waits until the new version answers `/healthz`. If it never
+   does, the old version keeps serving and the new one's logs say why.
+4. Each deploy saves your image and this chart, pointing at it, to your
+   private space on rankeddebugging, and ends by printing the chart:
+   `oci://…/charts/flashsale-tickets@sha256:…`. Only you and your
+   evaluations can read it. Submit that one to be ranked.
 
-`deploy` waits until the new version answers `/healthz`. If it never does,
-the old version keeps serving and the new one's logs say why.
+The `image` workflow tests the service, checks the chart and builds the
+image on every push, as a check: it pushes nothing.
 
 ## The chart
 
@@ -113,10 +120,6 @@ The lab passes those in as `platform.*` values when it installs the chart.
 ./install.sh template    render it with platform.example.yaml, the values a lab gives
 ./install.sh             install it with $PLATFORM_VALUES, the lab's own
 ```
-
-On every push to `main`, the `image` workflow also publishes the chart,
-with the image it just built, as `oci://ghcr.io/<you>/charts/flashsale-tickets`.
-The run's summary shows its digest. Make that package public too.
 
 ## Writing it in another language
 
@@ -140,10 +143,11 @@ anything else competes on the same leaderboard if it keeps these:
   `/healthz` says so. On SIGTERM it stops taking new requests and finishes
   the ones it has within `SHUTDOWN_TIMEOUT`: the check restarts it in the
   middle of a sale.
-- **Its language, declared.** Set the label in your `Dockerfile`, such as
-  `LABEL dev.rankeddebugging.language="rust"`, and the leaderboard shows it
-  beside your solution. The `image` workflow adds your repo's address to the
-  image, so the badge links to your code.
+- **Its language, declared.** Set it in `chart/Chart.yaml`'s annotations,
+  such as `dev.rankeddebugging.language: rust`, and the leaderboard shows it
+  beside your solution. To link the badge to your code, add your repo's
+  address there too, as `org.opencontainers.image.source`, once it's
+  public.
 
 ## Building and testing
 
