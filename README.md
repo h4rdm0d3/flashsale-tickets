@@ -93,12 +93,13 @@ The lab sets all of them.
    push it to a repo of yours. Keep it private: a public repo shows your
    solution to everyone.
 2. Start a lab on the trial. Your lab builds your code itself, so you need
-   no registry and no Docker of your own. Deploy from wherever you work:
-   - **the lab's Console:** the starter is in `~/solution`. Change it, then
-     `cd ~/solution && deploy --from .`
-   - **your terminal:** from your copy, `rank-dbg lab deploy`
-   - **your AI agent:** ask it to deploy; it edits `~/solution` and runs
-     the same deploy
+   no registry and no Docker of your own. Deploy from wherever you work
+   (the lab's page, under **Connect**, shows how to set up each):
+   - **your AI agent:** ask it to deploy; it edits the copy in your lab
+     (`~/solution`) and deploys it
+   - **your terminal:** from your copy, `rank-dbg lab deploy`. Or open
+     the lab's shell with `rank-dbg lab shell`; the starter is in
+     `~/solution`: `cd ~/solution && deploy --from .`
 3. `deploy` waits until the new version answers `/healthz`. If it never
    does, the old version keeps serving and the new one's logs say why.
 4. Each deploy saves your image and this chart, pointing at it, to your
